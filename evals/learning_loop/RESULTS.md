@@ -125,8 +125,11 @@ repetitions. Both calibrations' rows are published below and enter no analysis.
 - Rows (gzipped), reports and the confirmatory manifests are in [`results/study/`](results/study/), one folder per
   block.
   `python3 evals/learning_loop/report.py evals/learning_loop/results/study/confirmatory` rebuilds the report.
-- Every transcript, the skills Hermes wrote and each block's run folder are in the
+- The transcripts, the skills Hermes wrote and each block's run folder are in the
   [release archive](https://github.com/BlueRingsLabs/hermes-agent/releases/tag/learning-loop-study-2026-11).
+  Episode 1 reran in the same folder until it learned, and each try wrote its transcript over the last one, so the
+  archive keeps the transcript of every scored session but not of the 28 tries that learned nothing. Their rows are
+  all kept, and the runner now keeps every try's files.
 
 ## Next
 

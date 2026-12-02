@@ -110,6 +110,9 @@ def test_episode_one_runs_in_carry_until_the_review_writes_and_fresh_starts_at_e
     assert ran == ["carry e1", "carry e1", "carry e1", "carry e2", "carry e3", "fresh e2", "fresh e3"]
     rows = live._rows(tmp_path / "results.jsonl")
     assert [r.get("learned") for r in rows if r["episode"] == "e1"] == [False, False, True]
+    assert [r.get("try") for r in rows if r["episode"] == "e1"] == [1, 2, 3]
+    cell = tmp_path / "cells" / "m" / "carry" / "rep0"
+    assert sorted(p.name for p in cell.glob("e1*.json")) == ["e1.json", "e1.try1.json", "e1.try2.json"]
     expected = {("m", "carry", 0, e) for e in EPISODES} | {("m", "fresh", 0, e) for e in EPISODES[1:]}
     assert live._done(tmp_path / "results.jsonl") == expected
 

@@ -214,6 +214,14 @@ def _first_episode(args, results: Path, route: dict, rep: int, first: str) -> st
     return "due" if tries < args.learn_first and failed <= RERUNS else "never"
 
 
+def _keep_try(cell: Path, episode: str, number: int) -> None:
+    """Episode 1 runs again in the same cell, so this try's record, transcript and log move out of its way."""
+    for suffix in (".json", ".transcript.json", ".stderr.log"):
+        path = cell / f"{episode}{suffix}"
+        if path.exists():
+            path.replace(cell / f"{episode}.try{number}{suffix}")
+
+
 def _run_cell(args, key, route, arm, rep, episodes, template, results, usage_start) -> bool:
     """Run one cell's episodes in order, and say whether one failed and is due to run again.
 
@@ -243,6 +251,7 @@ def _run_cell(args, key, route, arm, rep, episodes, template, results, usage_sta
         row = _run_episode(args, key, route, arm, rep, cell, template, index, episode, usage_start)
         if first and row["exit_code"] == 0:
             row["learned"] = bool(row.get("review_wrote"))
+            row["try"] = 1 + sum(1 for r in _rows(results) if _attempt(r) == attempt and r.get("exit_code") == 0)
         with results.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, default=str) + "\n")
         print(json.dumps({k: row.get(k) for k in ("model", "arm", "rep", "episode", "exit_code", "score",
@@ -252,6 +261,7 @@ def _run_cell(args, key, route, arm, rep, episodes, template, results, usage_sta
                 raise _Stop(f"the server stopped answering during {where}: start it again, then resume")
             return failures[attempt] < RERUNS
         if row.get("learned") is False:
+            _keep_try(cell, episode, row["try"])
             return True  # nothing learned: episode 1 runs again from a fresh install in the next pass
     return False
 
